@@ -42,7 +42,10 @@ PARAMS = {
     "buy_pct": 40,        # % of total holdings spent per entry
     "trail": 0.035,       # trailing stop: sell if close falls 3.5% off peak
     "stop": 0.04,         # hard stop: sell if close falls 4% off entry
-    "take_profit": 0.0,   # 0 = off; else sell if close rises this far off entry
+    "take_profit": 0.08,   # rev2 (11 Dec 2026): sell if close rises 8% off
+                          # entry — locks a rally leg instead of riding
+                          # every pullback; practice 1.0503, 5 trades,
+                          # DD 1.98% (was 0 = off in v1, 1.0484)
     "dip_buy": 0.0,       # 0 = off; else buy a dip of this size (mean reversion)
     "dd_guard": 0.05,     # equity circuit breaker: flatten at 5% drawdown
     "cooldown": 16,       # steps to sit out after the breaker trips (4 hours)

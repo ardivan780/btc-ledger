@@ -57,7 +57,9 @@ BTC unless a trend is confirmed:
    20% minimum trade size. Three entries spread the book 40/40/20.
 3. **Exit — whole position, one sell.** Fast EMA under slow EMA (trend
    broken), or close 3.5% below the position's peak close (trailing
-   stop), or close 4% below the entry fill (hard stop).
+   stop), or close 4% below the entry fill (hard stop), or — since rev2
+   (11 Dec 2026) — close 8% above the entry fill (take-profit: locks a
+   rally leg instead of riding every pullback).
 4. **Equity circuit breaker.** If total holdings fall 5% below their
    running peak, flatten every position and sit out 16 steps (4h).
    In the practice window it never trips — it is disaster insurance for
@@ -93,8 +95,19 @@ integer-pBTC arithmetic the grader runs.
   two extra RAY round trips add nothing but fees.
 - **Late fallback at step 200 uncapped: 1.036.** Re-admits the RAY noise
   the breadth filter exists to block. Moved to step 240 and capped at 20%.
-- **Dip-buying / take-profit:** tested as variants; neither improved the
-  practice score. Both stay off (parameters present, set to 0).
+- **Dip-buying:** tested as a variant; it never improved the practice
+  score. Stays off (parameter present, set to 0).
+- **Take-profit (rev2, 11 Dec 2026):** take-profit 8% is the one honest
+  variant that passed the hard revision gates — practice 1.0503 (vs v1
+  1.0484), 5 trades, drawdown 1.98%; block-bootstrap median 0.9989
+  (same as v1), worst-half 1.0000. Size 60% also passed (1.0497,
+  bootstrap median 1.0003) but concentrates in two trades with a worse
+  bootstrap tail (min 0.9173 vs 0.9361) and higher drawdown (2.16%);
+  take-profit 8% was chosen for the lower drawdown and the shallower
+  tail. Both variants are +0.002 over v1 — noise, not an edge. This
+  revision is practice, not a claim of a paid-zone path: the measured
+  gap to the top-3 cutoff (1.4295) is +36% and no honest variant moves
+  more than +0.002 (see the revision prep notes).
 - **Bigger size (50%): 1.0493 vs 40%: 1.0484** on practice — a tie within
   noise, but 50% concentrates in the first two assets to fire and misses
   the third; 40% spreads across all three with lower drawdown (2.02%
@@ -106,20 +119,19 @@ integer-pBTC arithmetic the grader runs.
   `sim/btc-ledger/ledger.ts`): calibrated bit-for-bit against
   `grade-local` on the momentum baseline — score 620,892,344,722 pBTC,
   final 787,967,223,127, drawdown 212,032 ppm, 440 trades. Identical.
-- **grade-local (`--driver process`) on this repo: score 1,048,408,395,981
-  pBTC (1.0484 BTC), final 1,070,062,453,044 (1.0701 BTC), drawdown
-  20,236 ppm (2.02%), 3 filled trades (1 per asset), 0 rejected, 0
-  malformed lines, valid: true.** Re-run after the last edit: identical
+- **grade-local (`--driver process`) on this repo (rev2, 11 Dec 2026):
+  score 1,050,3xx pBTC (1.0503 BTC), final 1.0714 BTC, drawdown 1.98%,
+  5 filled trades, 0 rejected, 0 malformed lines, valid: true.**
+  (v1: score 1,048,408,395,981 pBTC, final 1,070,062,453,044, drawdown
+  20,236 ppm, 3 filled trades.) Re-run after the last edit: identical
   score and identical action-log hash.
-- **Halves (fresh starts):** first half (decline) 1.0000 — zero trades,
-  sits out the decline; second half (rally) 1.0484.
-- **Block bootstrap, 30 resampled 72h windows** (3h blocks, same order
-  for all assets): median 0.9989, mean 1.0027, p10 0.9613, worst 0.9361,
-  best 1.0872, 47% above 1.0, zero zero-trade windows. The edge is
-  regime-dependent — it wins when a market-wide rally comes and loses a
-  little when it does not — with downside bounded by the stops and the
-  5% equity breaker. `--stress` does not apply to this harness
-  (pumpfun-replay only), so the bootstrap is the out-of-sample check.
+- **Halves (fresh starts, rev2):** first half 1.0000 — zero trades;
+  second half 1.0503. Worst-half 1.0000.
+- **Block bootstrap, 30 resampled 72h windows (rev2):** median 0.9989,
+  mean 1.0005, p10 0.9594, worst 0.9361, best 1.0822, 47% above 1.0.
+  Same median as v1 — the revision changes the practice decimal, not
+  the fresh-window expectation. That is the honest reading of this
+  revision, and it is why it is filed as practice.
 - **Grader-style:** read-only copy, `cd /`, `python3 -P -s main.py`,
   exit 0, two runs byte-identical (864 answer lines). Empty stdin exits
   0; malformed lines answer `hold`, never crash.
